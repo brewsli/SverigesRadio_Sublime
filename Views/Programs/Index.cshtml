@@ -1,0 +1,68 @@
+﻿@using SvergiesRadio_Sublime.Views.ViewModels
+@{
+    ViewData["Title"] = "Humorprogram";
+}
+@model HumorProgramsViewModel
+
+<div class="container mt-4">
+
+    @if (Model.HasError)
+    {
+        <div class="alert alert-danger">
+            @Model.ErrorMessage
+        </div>
+        return;
+    }
+
+    @if (!Model.Channels.Any())
+    {
+        <div class="alert alert-warning">
+            Inga program kunde hittas.
+        </div>
+        return;
+    }
+
+    @foreach (var channel in Model.Channels)
+    {
+        <h2 class="mt-4">@channel.ChannelName</h2>
+        <hr />
+
+        @foreach (var program in channel.Programs)
+        {
+            <div class="mb-4">
+
+                <h4>@program.Name</h4>
+
+                @if (!string.IsNullOrWhiteSpace(program.ImageUrl))
+                {
+                    <img src="@program.ImageUrl"
+                         alt="@program.Name"
+                         style="max-width:300px;"
+                         class="mb-2" />
+                }
+
+                <p>@program.Description</p>
+
+                @if (program.LatestPodfiles.Any())
+                {
+                    <ul class="list-unstyled">
+                        @foreach (var pod in program.LatestPodfiles)
+                        {
+                            <li class="mb-3">
+                                <strong>@pod.Title</strong><br />
+                                <small>
+                                    @pod.PublishDateUtc.ToLocalTime():
+                                    @pod.Duration.ToString(@"hh\:mm\:ss")
+                                </small>
+                                <br />
+                                <audio controls preload="none" style="width:100%;">
+                                    <source src="@pod.Url" type="audio/mpeg" />
+                                </audio>
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+        }
+    }
+</div>
